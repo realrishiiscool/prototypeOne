@@ -92,7 +92,8 @@ app.use(helmet({
         "https://cdn.jsdelivr.net", 
         "https://cdnjs.cloudflare.com",
         "https://www.youtube.com",
-        "https://s.ytimg.com"
+        "https://s.ytimg.com",
+        "https://static.cloudflareinsights.com"
       ],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com", "data:", "https://cdn.jsdelivr.net"],
@@ -204,6 +205,17 @@ const otherDir = path.join(assetsDir, "other");
 
 // Legacy storage directory maintained for backward-compatible fallback
 const legacyStorageDir = path.resolve(path.join(process.cwd(), "storage"));
+
+// In production, Vite's hashed application bundles also live under /assets.
+// Serve those first so the user-uploaded assets directory below cannot shadow
+// the built JS/CSS files with its JSON 404 response.
+if (process.env.NODE_ENV === "production") {
+  app.use("/assets", express.static(path.join(process.cwd(), "dist", "assets"), {
+    fallthrough: true,
+    immutable: true,
+    maxAge: "1y",
+  }));
+}
 
 [assetsDir, videosDir, pdfsDir, documentsDir, imagesDir, thumbnailsDir, avatarsDir, otherDir].forEach(dir => {
   if (!fs.existsSync(dir)) {

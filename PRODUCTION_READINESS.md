@@ -201,7 +201,7 @@ In accordance with architectural design principles, enterprise integration found
 Deploy via PM2 or systemd with cluster mode:
 ```bash
 # PM2 ecosystem configuration
-pm2 start dist/server.cjs -i max --name "mrtechlms-api"
+pm2 start build/server.cjs --instances 1 --name "mrtechlms"
 ```
 
 ### 8.3 Reverse Proxy & Web Server (Nginx)

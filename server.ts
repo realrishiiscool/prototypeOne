@@ -66,7 +66,8 @@ import { NotificationService } from "./server/services/notification.service.js";
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || "0.0.0.0";
 
 // Security: Helmet HTTP security headers with customized Content-Security-Policy
 app.use(helmet({
@@ -160,6 +161,26 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+// Route-level catch blocks may include database/compiler errors in their JSON
+// response. In production, replace every 5xx JSON body with a generic message.
+app.use((req, res, next) => {
+  if (process.env.NODE_ENV !== "production") return next();
+
+  const originalJson = res.json.bind(res);
+  res.json = ((body: unknown) => {
+    const message = body && typeof body === "object" && "error" in body
+      ? String((body as { error: unknown }).error)
+      : "";
+    const looksLikeInternalError = /(ER_[A-Z_]+|SQLSTATE|mysql|sql syntax|unknown column|foreign key|duplicate entry|ECONNREFUSED|ENOENT|EACCES|\.ts:\d+)/i.test(message);
+    if (res.statusCode >= 500 || (res.statusCode >= 400 && looksLikeInternalError)) {
+      return originalJson({ error: "An internal server error occurred." });
+    }
+    return originalJson(body);
+  }) as typeof res.json;
+
+  next();
+});
 
 // Health Check Endpoint
 app.get("/api/health", async (req, res) => {
@@ -9117,12 +9138,14 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  app.listen(PORT, HOST, () => {
     console.log(`Server is booted and listening on http://localhost:${PORT}`);
-    const lanAddresses = Object.values(os.networkInterfaces())
-      .flatMap((interfaces) => interfaces || [])
-      .filter((address) => !address.internal && address.family === "IPv4")
-      .map((address) => `http://${address.address}:${PORT}`);
+    const lanAddresses = HOST === "0.0.0.0"
+      ? Object.values(os.networkInterfaces())
+          .flatMap((interfaces) => interfaces || [])
+          .filter((address) => !address.internal && address.family === "IPv4")
+          .map((address) => `http://${address.address}:${PORT}`)
+      : [];
     if (lanAddresses.length > 0) {
       console.log(`Open from another PC on the same network: ${lanAddresses.join(" | ")}`);
     }

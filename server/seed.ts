@@ -8,6 +8,7 @@ import path from "path";
 import mysql from "mysql2/promise";
 import { pool } from "./mysql.js";
 import { CODING_CHAPTERS, CODING_TOPICS, CODING_CHALLENGES_EXPANSION } from "./codingSeedData.js";
+import { CODING_ARENA_PACK } from "./codingPracticePack.js";
 import { runMigrations } from "./migrations/runner.js";
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -38,16 +39,20 @@ async function loadJsonFile<T>(filename: string): Promise<T[]> {
 export async function initializeDatabase() {
   console.log("Initializing MySQL database schema...");
   
-  // Create database if not exists
-  const dbName = process.env.DB_NAME || "mrtechlms";
-  const initConnection = await mysql.createConnection({
-    host: process.env.DB_HOST || "127.0.0.1",
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "",
-    port: Number(process.env.DB_PORT) || 3306,
-  });
-  await initConnection.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
-  await initConnection.end();
+  // Development can bootstrap the database. Production expects the database
+  // to be provisioned separately so the application account needs no global
+  // CREATE DATABASE privilege.
+  if (process.env.NODE_ENV !== "production") {
+    const dbName = process.env.DB_NAME || "mrtechlms";
+    const initConnection = await mysql.createConnection({
+      host: process.env.DB_HOST || "127.0.0.1",
+      user: process.env.DB_USER || "root",
+      password: process.env.DB_PASSWORD || "",
+      port: Number(process.env.DB_PORT) || 3306,
+    });
+    await initConnection.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
+    await initConnection.end();
+  }
 
   // 1. Create Tables
   await pool.query(`
@@ -708,7 +713,7 @@ export async function initializeDatabase() {
 
   // Synchronize bundled fixtures on each startup. INSERT IGNORE makes this
   // idempotent and lets a previous partial import resume safely.
-  {
+  if (process.env.NODE_ENV !== "production") {
     console.log("Synchronizing bundled JSON sample data...");
 
     // Migrate Users
@@ -874,6 +879,8 @@ export async function initializeDatabase() {
     console.log(`Migrated ${jsonReviews.length} reviews.`);
 
     console.log("Bundled JSON sample data synchronization complete.");
+  } else {
+    console.log("Production mode: skipping bundled sample users and demo records.");
   }
 
   // Ensure default coding challenges are seeded
@@ -1488,6 +1495,45 @@ async function seedCodingHierarchy(pool: any) {
   }
 
   console.log(`Successfully seeded coding hierarchy: ${CODING_CHAPTERS.length} chapters, ${CODING_TOPICS.length} topics, and ${insertedCount} new problems.`);
+
+  await seedCodingArenaPack(pool);
+}
+
+export async function seedCodingArenaPack(pool: any) {
+  const topicByCategory: Record<string, string> = {
+    "Arrays": "topic-dsa-arrays",
+    "Hashing": "topic-dsa-hashing",
+    "Sliding Window": "topic-dsa-sliding-window",
+    "Prefix Sums": "topic-dsa-arrays",
+    "Strings": "topic-dsa-strings",
+    "Stacks": "topic-dsa-stack",
+    "Math": "topic-dsa-time-complexity",
+    "Bit Manipulation": "topic-dsa-time-complexity",
+    "Binary Search": "topic-dsa-binary-search",
+    "Two Pointers": "topic-dsa-two-pointers",
+    "Dynamic Programming": "topic-dsa-dp",
+    "Matrices": "topic-dsa-arrays",
+    "Graphs": "topic-dsa-dfs"
+  };
+
+  for (const [index, challenge] of CODING_ARENA_PACK.entries()) {
+    await pool.query(
+      `INSERT INTO coding_challenges
+        (id, chapterId, topicId, orderIndex, title, slug, description, difficulty, category, challengeType, supportedLanguages, starterCode, htmlStarterCode, cssStarterCode, javascriptStarterCode, inputFormat, outputFormat, constraints, examples, publicTestCases, privateTestCases, hints, solutionExplanation, timeLimit, memoryLimit, createdAt, updatedAt)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE chapterId = VALUES(chapterId), topicId = VALUES(topicId), orderIndex = VALUES(orderIndex)`,
+      [
+        challenge.id, "chapter-dsa", topicByCategory[challenge.category] || "topic-dsa-arrays", 1000 + index,
+        challenge.title, challenge.slug, challenge.description, challenge.difficulty, challenge.category, challenge.challengeType,
+        challenge.supportedLanguages, challenge.starterCode, challenge.htmlStarterCode, challenge.cssStarterCode,
+        challenge.javascriptStarterCode, challenge.inputFormat, challenge.outputFormat, challenge.constraints,
+        challenge.examples, challenge.publicTestCases, challenge.privateTestCases, challenge.hints, challenge.solutionExplanation,
+        challenge.timeLimit, challenge.memoryLimit, challenge.createdAt, challenge.updatedAt
+      ]
+    );
+  }
+
+  console.log(`Synchronized ${CODING_ARENA_PACK.length} original coding arena problems.`);
 }
 
 if (process.argv[1] && process.argv[1].includes("seed")) {

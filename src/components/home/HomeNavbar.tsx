@@ -124,8 +124,7 @@ export function HomeNavbar({ onScrollTo }: HomeNavbarProps) {
                       : "text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
                   }`}
                 >
-                  <span className="hidden 2xl:inline">{item.label}</span>
-                  <span className="2xl:hidden">{item.shortLabel}</span>
+                  <span>{item.shortLabel}</span>
                 </button>
               );
             })}
@@ -136,8 +135,7 @@ export function HomeNavbar({ onScrollTo }: HomeNavbarProps) {
               title="Official Public Credential Verification"
             >
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span className="hidden 2xl:inline">Verify Credential</span>
-              <span className="2xl:hidden">Verify</span>
+              <span>Verify</span>
             </Link>
           </nav>
 
@@ -152,8 +150,7 @@ export function HomeNavbar({ onScrollTo }: HomeNavbarProps) {
                 className="inline-flex items-center justify-center gap-1.5 px-3 2xl:px-3.5 h-8.5 2xl:h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs 2xl:text-sm font-semibold shadow-xs hover:shadow transition duration-150 cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
               >
                 <UserCheck className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 shrink-0" />
-                <span className="hidden 2xl:inline">{dashboardTarget.label}</span>
-                <span className="2xl:hidden">{dashboardTarget.shortLabel}</span>
+                <span>{dashboardTarget.shortLabel}</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </Link>
             ) : (
@@ -163,8 +160,7 @@ export function HomeNavbar({ onScrollTo }: HomeNavbarProps) {
                 className="inline-flex items-center justify-center gap-1.5 px-3 2xl:px-3.5 h-8.5 2xl:h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs 2xl:text-sm font-semibold shadow-xs hover:shadow transition duration-150 cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
               >
                 <GraduationCap className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-emerald-100 shrink-0" />
-                <span className="hidden 2xl:inline">Student Login</span>
-                <span className="2xl:hidden">Login</span>
+                <span>Student Login</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </Link>
             )}

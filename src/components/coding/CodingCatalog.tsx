@@ -28,7 +28,7 @@ export function CodingCatalog({
   studentName = "Student"
 }: CodingCatalogProps) {
   // Navigation & View Mode
-  const [viewMode, setViewMode] = useState<"curriculum" | "all_challenges">("curriculum");
+  const [viewMode, setViewMode] = useState<"curriculum" | "all_challenges">("all_challenges");
   const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
 

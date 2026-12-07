@@ -1025,6 +1025,18 @@ INSERT INTO `users` (`id`, `organizationId`, `name`, `email`, `role`, `passwordH
   ('acme-student-1', 'org-acme-univ', 'Emily Davis', 'emily@acme-university.edu', 'student', 'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f', 'active', '+1-5550002222', 'Boston, USA', NULL, @past4, @now),
   ('acme-student-2', 'org-acme-univ', 'Michael Brown', 'michael@acme-university.edu', 'student', 'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f', 'active', '+1-5550003333', 'Cambridge, USA', NULL, @past4, @now);
 
+-- Idempotently ensure the requested local login credentials.
+-- These hashes are SHA-256 of admin123 and student123; the server upgrades them to bcrypt after login.
+INSERT INTO `users` (`id`, `organizationId`, `name`, `email`, `role`, `passwordHash`, `status`, `createdAt`)
+VALUES
+  ('admin-1', 'org-default', 'System Administrator', 'admin@lms.com', 'admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'active', UTC_TIMESTAMP()),
+  ('student-1', 'org-default', 'Alex Johnson', 'student@lms.com', 'student', '703b0a3d6ad75b649a28adde7d83c6251da457549263bc7ff45ec709b0a8448b', 'active', UTC_TIMESTAMP())
+ON DUPLICATE KEY UPDATE
+  `name` = VALUES(`name`),
+  `role` = VALUES(`role`),
+  `passwordHash` = VALUES(`passwordHash`),
+  `status` = VALUES(`status`);
+
 -- ============================================================
 -- COURSES
 -- ============================================================

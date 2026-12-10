@@ -193,6 +193,22 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
+// Public catalog of student-built websites and project repositories.
+app.get("/api/public/student-projects", async (_req, res) => {
+  try {
+    const [projects]: any = await pool.query(
+      `SELECT slug, category, title, studentName, description, href, linkType, displayOrder
+       FROM student_projects
+       WHERE status = 'published'
+       ORDER BY category ASC, displayOrder ASC, title ASC`
+    );
+    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+    return res.json({ projects });
+  } catch (error) {
+    return sendInternalError(res, "Failed to load student project catalog", error);
+  }
+});
+
 // Ensure physical asset directories exist at project root assets/
 const assetsDir = path.resolve(process.env.STORAGE_LOCAL_ROOT || path.join(process.cwd(), "assets"));
 const videosDir = path.join(assetsDir, "videos");

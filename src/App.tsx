@@ -21,6 +21,7 @@ import { ManagerLayout } from "./layouts/ManagerLayout.js";
 
 // Pages
 import { CompanyHomePage } from "./pages/CompanyHomePage.js";
+import { StudentWebsitesPage } from "./pages/StudentWebsitesPage.js";
 import { StudentLogin } from "./pages/StudentLogin.js";
 import { AdminLogin } from "./pages/AdminLogin.js";
 
@@ -71,6 +72,7 @@ function AppWithTheme() {
           <Routes>
           {/* Public Company Homepage & Student Auth */}
           <Route path="/" element={<CompanyHomePage />} />
+          <Route path="/student-websites" element={<StudentWebsitesPage />} />
           <Route path="/gateway" element={<Navigate to="/" replace />} />
           <Route path="/student/login" element={<StudentLogin />} />
           {/* Separate, Hidden Admin Entry Point */}

@@ -1,0 +1,9 @@
+# Keep the folder structure in Git, but never add student project artifacts here.
+/portfolios/*
+!/portfolios/.gitkeep
+/frontend-only/*
+!/frontend-only/.gitkeep
+/static/*
+!/static/.gitkeep
+/full-stack/*
+!/full-stack/.gitkeep

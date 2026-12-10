@@ -137,6 +137,13 @@ export function HomeNavbar({ onScrollTo }: HomeNavbarProps) {
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>Verify</span>
             </Link>
+            <Link
+              to="/student-websites"
+              className="inline-flex items-center gap-1 px-1.5 2xl:px-2 py-1.5 rounded-md text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors whitespace-nowrap leading-none font-semibold"
+              title="Student websites and projects"
+            >
+              <span>Student Projects</span>
+            </Link>
           </nav>
 
           {/* Desktop Actions: Compact Theme Toggle + Fully Visible Student Login / Dashboard */}
@@ -254,6 +261,14 @@ export function HomeNavbar({ onScrollTo }: HomeNavbarProps) {
             >
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>Verify Official Credential</span>
+            </Link>
+            <Link
+              to="/student-websites"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/80 dark:hover:bg-emerald-500/15 transition-all duration-150"
+            >
+              <span>Student Projects</span>
+              <ArrowRight className="w-4 h-4 ml-auto" />
             </Link>
           </nav>
 
